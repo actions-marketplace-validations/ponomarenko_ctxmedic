@@ -1,7 +1,8 @@
 import path from "node:path";
-import { finopsMeta, mcpServers, type FinId, type FinOptionsOf, type Finding, type RuleMeta, type ScannedFile } from "@ctxmedic/core";
+import { countTokens, finopsMeta, mcpServers, parseFrontmatter, type FinId, type FinOptionsOf, type Finding, type RuleMeta, type ScannedFile } from "@ctxmedic/core";
 import { costOf, lighterModel, priceOf } from "./pricing.js";
 import type { SessionStats } from "./parsers.js";
+import { skillName } from "./skills.js";
 
 // Defaults now live with the options contract in core; re-exported for existing imports.
 export {
@@ -308,4 +309,122 @@ export const largeOutput = detector("FIN_LARGE_OUTPUT", ({ sessions, days }, { m
     });
 });
 
-export const detectors: Detector[] = [unusedMcp, modelOverkill, contextSnowball, cacheMiss, repeatedRead, repeatedCommand, compactionReread, largeOutput] as Detector[];
+export const repeatedSkill = detector("FIN_REPEATED_SKILL", ({ sessions, days }, { minLoads }) => {
+  const bySkill = new Map<string, { repeats: number; wasted: number }>();
+  let usd = 0;
+  let repeats = 0;
+  let wasted = 0;
+  let carried = 0;
+  let affected = 0;
+  for (const s of sessions) {
+    const hit = (s.skills ?? []).filter((k) => k.repeats > 0 && k.loads >= minLoads); // sessions parsed before #75 have none
+    if (!hit.length) continue;
+    affected++;
+    const p = priceOf(Object.keys(s.models)[0] ?? "claude-sonnet-5-5").price;
+    for (const k of hit) {
+      repeats += k.repeats;
+      wasted += k.wastedTokens;
+      carried += k.carriedTokens;
+      // Like a repeated read: the body is written to the cache again, then read back on every later step.
+      usd += (k.wastedTokens * p.cacheWrite + k.carriedTokens * p.cacheRead) / 1e6;
+      const b = bySkill.get(k.name) ?? { repeats: 0, wasted: 0 };
+      b.repeats += k.repeats;
+      b.wasted += k.wastedTokens;
+      bySkill.set(k.name, b);
+    }
+  }
+  if (!repeats) return [];
+  usd = monthly(usd, days);
+  const [worstSkill, worst] = [...bySkill].sort((a, b) => b[1].wasted - a[1].wasted || b[1].repeats - a[1].repeats)[0]!;
+  return [
+    {
+      ruleId: "FIN_REPEATED_SKILL",
+      severity: sev(usd),
+      message: `${repeats} repeated skill load(s) in ${affected} session(s) put ${wasted.toLocaleString("en")} tokens of skill instructions into context again`,
+      files: [],
+      data: { repeats, skills: bySkill.size, sessions: affected, wastedTokens: wasted, carriedTokens: carried, worstSkill, worstRepeats: worst.repeats, days },
+      monthlySavingsUsd: round(usd),
+    },
+  ];
+});
+
+/** A project skill is only available in sessions that ran in the project. */
+const inProject = (s: SessionStats, root: string) => {
+  if (!s.cwd) return false;
+  const rel = path.relative(path.resolve(root), path.resolve(s.cwd));
+  return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
+};
+
+export const unusedSkill = detector("FIN_UNUSED_SKILL", ({ sessions, days, files, root }) => {
+  const out: Finding[] = [];
+  const byHarness = new Map<string, { rel: string; name: string; tokens: number; steps: number; model: string }[]>();
+  for (const f of files) {
+    if (f.role !== "skill" || !f.text || f.broken) continue;
+    const { data } = parseFrontmatter(f.text);
+    const name = scannedName(f);
+    for (const hid of f.harnesses) {
+      // shortcut: only harnesses whose profile lists skill paths (Claude Code) have scanned skills; Codex needs its paths in the profile first.
+      const hs = sessions.filter((s) => s.harness === hid && (f.scope === "global" || inProject(s, root)));
+      if (!hs.length) continue; // no evidence
+      if (hs.some((s) => (s.skills ?? []).some((k) => isSkill(f, k.name)))) continue;
+      const list = byHarness.get(hid) ?? [];
+      list.push({ rel: f.rel, name, tokens: countTokens(`${data?.name ?? ""} ${data?.description ?? ""}`), steps: hs.reduce((n, s) => n + s.steps, 0), model: dominant(hs) ?? "claude-sonnet-5-5" });
+      byHarness.set(hid, list);
+    }
+  }
+  for (const [harness, idle] of byHarness) {
+    // Name and description ride in every request of every session that could load the skill.
+    const usd = monthly(idle.reduce((n, k) => n + (k.tokens * k.steps * priceOf(k.model).price.cacheRead) / 1e6, 0), days);
+    const tokens = idle.reduce((n, k) => n + k.tokens, 0);
+    out.push({
+      ruleId: "FIN_UNUSED_SKILL",
+      severity: sev(usd),
+      message: `${idle.length} skill(s) were never loaded in ${days} days of ${harness} sessions: ${idle.map((k) => k.name).join(", ")}`,
+      files: idle.map((k) => k.rel),
+      data: { skills: idle.map((k) => k.name).join(", "), harness, descriptionTokens: tokens, steps: Math.max(...idle.map((k) => k.steps)), days },
+      monthlySavingsUsd: round(usd),
+    });
+  }
+  return out;
+});
+
+/** The name a scanned skill is loaded under: frontmatter `name`, else its folder. */
+const scannedName = (f: ScannedFile) => {
+  const { data } = parseFrontmatter(f.text ?? "");
+  return typeof data?.name === "string" ? data.name : skillName(f.path);
+};
+/** A load matches a scanned skill by its name, or by its folder (a SKILL.md read only knows the folder). */
+const isSkill = (f: ScannedFile, name: string) => name === scannedName(f) || name === skillName(f.path);
+
+export const costlySkill = detector("FIN_COSTLY_SKILL", ({ sessions, days, files }, { ratio, minCalls, minSkills }) => {
+  const windows = new Map<string, number[]>();
+  for (const s of sessions) for (const k of s.skills ?? []) windows.set(k.name, [...(windows.get(k.name) ?? []), ...k.windowsUsd]);
+  // Only skills with enough calls give a fair mean; without enough of them there is no fair median.
+  const means = [...windows]
+    .filter(([, w]) => w.length >= minCalls)
+    .map(([name, w]) => ({ name, calls: w.length, mean: w.reduce((n, x) => n + x, 0) / w.length }));
+  if (means.length < minSkills) return [];
+  const sorted = means.map((m) => m.mean).sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  const median = sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
+  if (median <= 0) return [];
+  return means
+    .filter((m) => m.mean >= ratio * median)
+    .sort((a, b) => b.mean - a.mean)
+    .map((m) => {
+      // Estimate: the calls priced at the median instead of their own mean.
+      const usd = monthly((m.mean - median) * m.calls, days);
+      const file = files.find((f) => f.role === "skill" && f.text && isSkill(f, m.name));
+      const times = m.mean / median;
+      return {
+        ruleId: "FIN_COSTLY_SKILL" as const,
+        severity: sev(usd),
+        message: `skill "${m.name}" costs about ${m.mean.toFixed(2)} USD per use, ${times.toFixed(1)}x the median of your skills (${median.toFixed(2)} USD), over ${m.calls} uses`,
+        files: file ? [file.rel] : [],
+        data: { skill: m.name, calls: m.calls, meanUsd: round(m.mean), medianUsd: round(median), ratio: Math.round(times * 10) / 10, days },
+        monthlySavingsUsd: round(usd),
+      };
+    });
+});
+
+export const detectors: Detector[] = [unusedMcp, modelOverkill, contextSnowball, cacheMiss, repeatedRead, repeatedCommand, compactionReread, largeOutput, repeatedSkill, unusedSkill, costlySkill] as Detector[];
