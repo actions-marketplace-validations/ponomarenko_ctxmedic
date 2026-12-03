@@ -81,13 +81,22 @@ stays a read-only diagnosis; prescriptions name the runtime fix.
 - [x] `ctxmedic capabilities`: what the build can do (network, writes), with the setting and code that enforce each; a test fails the build if a module can open a network connection (#82)
 - [x] Security settings (secret masking, write limits) cannot be weakened by a checked-in config; the report names environment overrides (#83)
 - [x] Status line: Health Score and session cost in the agent's status line (#84)
-- [ ] Terminal trend view of history: score and cost sparklines (#85)
+- [x] Terminal trend view of history: score and cost sparklines (#85)
 - [x] Pre-commit hook recipe (#86)
 - [x] Documented programmatic API (`checkup`, `examine`) in the published package (#87)
 
 ## Team Edition (commercial)
 
+Design: [docs/team-edition.md](docs/team-edition.md) (ADR-057 to ADR-060). The
+Community Edition gets the seams first; each is useful without a license.
+
 - [ ] Design the Team / Enterprise edition (#13)
+- [ ] CE seam: package presets, `extends` an npm package of JSON config
+- [ ] CE seam: locked rules from presets (org locks through ADR-035)
+- [ ] CE seam: `TeamReport` schema and `checkup --team-report <file>`
+- [ ] CE seam: add-ons register capabilities
+- [ ] Phase 1 (Team MVP): policy packs, CI policy gate, report upload, self-hosted dashboard
+- [ ] Phase 2: reference sync, spend views; Phase 3 (Enterprise): SSO, audit, hosted
 
 ## How to work on an item
 
