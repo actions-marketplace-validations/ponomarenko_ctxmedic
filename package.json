@@ -1,6 +1,6 @@
 {
   "name": "ctxmedic-monorepo",
-  "version": "0.4.1",
+  "version": "0.29.2",
   "private": true,
   "type": "module",
   "license": "FSL-1.1-MIT",
@@ -12,13 +12,14 @@
   "scripts": {
     "build": "pnpm -r --workspace-concurrency=1 run build",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p packages/ui/tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p packages/ui/tsconfig.json",
+    "corpus": "tsup scripts/finops-corpus.ts --no-config --format cjs --platform node --target node20 --out-dir .corpus-build --silent && node .corpus-build/finops-corpus.cjs"
   },
   "devDependencies": {
     "@types/node": "^20.17.0",
     "@types/picomatch": "^4.0.3",
     "tsup": "^8.3.5",
-    "typescript": "^5.7.2",
+    "typescript": "^6.0.3",
     "vitest": "^4.1.11"
   }
 }

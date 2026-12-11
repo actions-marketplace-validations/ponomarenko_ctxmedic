@@ -17,8 +17,18 @@ export interface RuleMeta<O = Record<string, never>> {
   docs: string;
   /** True when some findings carry an auto-fix (`ctxmedic treat`). */
   fixable: boolean;
+  /**
+   * Security rule (ADR-035): a project's `ctxmedic.config.json`, `ignores` and disable comments cannot turn it off,
+   * lower its severity or hide its findings. Only the user can, per run, with `--unlock` or `CTXMEDIC_UNLOCK`.
+   */
+  locked?: boolean;
   /** Options a config may pass; defaults make `{}` valid. */
   options?: z.ZodType<O>;
+  /**
+   * Card text for rules that ship outside ctxmedic (built-in cards live in the clinical catalogs).
+   * Without it the card is built from `description` and `docs` (ADR-026).
+   */
+  card?: { name: string; prognosis(f: Finding): string; action(f: Finding): string };
 }
 
 export interface Rule<O = any> {

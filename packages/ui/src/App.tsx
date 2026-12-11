@@ -1,19 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Background, Controls, ReactFlow, type Edge, type Node } from "@xyflow/react";
-import { Activity, CircleDollarSign, GitBranch, HeartPulse, Languages, Loader2, RefreshCw, Stethoscope, Wrench } from "lucide-react";
+import { Activity, ChartBar, CircleDollarSign, GitBranch, HeartPulse, Languages, Loader2, RefreshCw, Scissors, Stethoscope, Wrench } from "lucide-react";
 import type { ClinicalDiagnosis, ClinicalReport, Visit } from "@ctxmedic/clinical";
+import type { ConfigGraph, FileBudget, SectionType } from "@ctxmedic/core";
+import { Graph } from "./Graph";
 
-type Tab = "dashboard" | "diagnoses" | "finops" | "graph";
-interface GraphData {
-  nodes: { id: string; kind: string; label: string; tokens?: number; broken?: boolean }[];
-  edges: { source: string; target: string; kind: string }[];
-}
+type Tab = "dashboard" | "diagnoses" | "tokens" | "finops" | "graph";
 
 const token = new URLSearchParams(location.hash.slice(1)).get("token") ?? "";
 const usd = (n: number) => `$${n.toFixed(2)}`;
 // UI strings per language. To add one, add a catalog here (keys are checked against `en`) and in packages/clinical/src/i18n.ts.
 const L = {
-  en: { dashboard: "Dashboard", diagnoses: "Diagnoses", finops: "FinOps", graph: "Graph", health: "Health Score", savings: "Potential savings", spend: "Spend", runRate: "Run rate", cache: "Cache hit", treat: "Treat", dry: "Preview", trend: "Recovery dynamics", none: "No complaints. The patient is healthy.", noLogs: "No session logs found.", prognosis: "Prognosis", rx: "Prescription", manual: "Manual treatment", model: "Model", cost: "Cost", requests: "Requests", mo: "/mo", estimatedPrice: "≈ model not in the price table: estimated at Sonnet-class rates" },
+  en: { dashboard: "Dashboard", diagnoses: "Diagnoses", finops: "FinOps", graph: "Graph", health: "Health Score", savings: "Potential savings", spend: "Spend", runRate: "Run rate", cache: "Cache hit", treat: "Treat", dry: "Preview", trend: "Recovery dynamics", none: "No complaints. The patient is healthy.", noLogs: "No session logs found.", prognosis: "Prognosis", rx: "Prescription", manual: "Manual treatment", model: "Model", cost: "Cost", requests: "Requests", mo: "/mo", estimatedPrice: "≈ model not in the price table: estimated at Sonnet-class rates", loads: "loads", symlink: "symlink", duplicate: "duplicate", broken: "broken link", project: "Project", global: "Global (home folder)", tokens: "Tokens", tokenBudget: "Where the tokens go", tokenHint: "Tokens each instruction, rule and skill file costs when loaded, by section type. Trimmable: decoration and long examples.", noBudget: "No instruction, rule or skill files to measure.", unlocked: "Security rules unlocked for this run; project settings may hide their findings:", trimmable: "trimmable", line: "line", lines: "lines", rules: "rules", examples: "examples", tables: "tables", prose: "prose", headings: "headings", decoration: "decoration", metadata: "metadata" },
 } satisfies Record<string, Record<string, string>>;
 type Lang = keyof typeof L;
 const LANGS = Object.keys(L) as Lang[];
@@ -50,11 +47,22 @@ function Trend({ visits }: { visits: Visit[] }) {
   if (pts.length < 2) return <p className="text-sm text-slate-500">—</p>;
   const w = 600;
   const h = 120;
-  const x = (i: number) => (i / (pts.length - 1)) * w;
-  const y = (s: number) => h - (s / 100) * h;
+  // Room for the score labels on the left and for the dots at 0 and 100.
+  const left = 28;
+  const pad = 6;
+  const x = (i: number) => left + pad + (i / (pts.length - 1)) * (w - left - 2 * pad);
+  const y = (s: number) => pad + (1 - s / 100) * (h - 2 * pad);
   const d = pts.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v.healthScore).toFixed(1)}`).join(" ");
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-32 w-full" role="img" aria-label="Health Score history">
+      {[0, 50, 100].map((s) => (
+        <g key={s} className="text-slate-400 dark:text-slate-500">
+          <line x1={left} x2={w} y1={y(s)} y2={y(s)} stroke="currentColor" strokeOpacity="0.35" strokeDasharray={s === 0 ? undefined : "3 4"} />
+          <text x={left - 6} y={y(s)} dy="0.35em" textAnchor="end" fontSize="11" fill="currentColor">
+            {s}
+          </text>
+        </g>
+      ))}
       <path d={d} fill="none" stroke="currentColor" strokeWidth="2.5" className="text-sky-500" />
       {pts.map((v, i) => (
         <circle key={v.at} cx={x(i)} cy={y(v.healthScore)} r="3.5" className="fill-sky-500">
@@ -62,6 +70,54 @@ function Trend({ visits }: { visits: Visit[] }) {
         </circle>
       ))}
     </svg>
+  );
+}
+
+const SECTION_COLOR: Record<SectionType, string> = {
+  rules: "bg-emerald-500",
+  examples: "bg-fuchsia-500",
+  tables: "bg-cyan-500",
+  prose: "bg-sky-500",
+  headings: "bg-slate-400",
+  decoration: "bg-amber-500",
+  metadata: "bg-slate-300 dark:bg-slate-600",
+};
+
+/** One stacked bar per file; the legend doubles as the share list (#67). */
+function TokenBudget({ files, lang }: { files: FileBudget[]; lang: Lang }) {
+  const t = L[lang];
+  if (!files.length) return <Panel>{t.noBudget}</Panel>;
+  const n = (x: number) => x.toLocaleString("en");
+  const types = Object.keys(SECTION_COLOR) as SectionType[];
+  return (
+    <Panel>
+      <h2 className="font-medium">{t.tokenBudget}</h2>
+      <p className="mt-1 text-sm text-slate-500">{t.tokenHint}</p>
+      <div className="mt-3 flex flex-wrap gap-3 text-xs">
+        {types.map((k) => <span key={k} className="flex items-center gap-1.5"><span className={`h-2.5 w-2.5 rounded-sm ${SECTION_COLOR[k]}`} />{t[k]}</span>)}
+      </div>
+      <ul className="mt-4 space-y-4">
+        {files.map((f) => (
+          <li key={f.rel}>
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <code className="truncate text-xs">{f.rel}</code>
+              <span className="whitespace-nowrap tabular-nums">{n(f.tokens)}</span>
+            </div>
+            <div className="mt-1 flex h-3 overflow-hidden rounded bg-slate-100 dark:bg-slate-800" role="img" aria-label={types.filter((k) => f.byType[k]).map((k) => `${t[k]} ${n(f.byType[k])}`).join(", ")}>
+              {types.filter((k) => f.byType[k]).map((k) => (
+                <div key={k} className={SECTION_COLOR[k]} style={{ width: `${(f.byType[k] / (f.tokens || 1)) * 100}%` }} title={`${t[k]}: ${n(f.byType[k])}`} />
+              ))}
+            </div>
+            {f.trimmableTokens > 0 && (
+              <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-amber-600 dark:text-amber-400">
+                <Scissors size={12} />{n(f.trimmableTokens)} {t.trimmable}
+                <span className="text-slate-500">{f.trimmable.slice(0, 4).map((b) => `${t[b.type]} ${b.start === b.end ? `${t.line} ${b.start}` : `${t.lines} ${b.start}-${b.end}`} (${n(b.tokens)})`).join(" · ")}</span>
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Panel>
   );
 }
 
@@ -111,47 +167,12 @@ function Card({ d, lang, onTreat }: { d: ClinicalDiagnosis; lang: Lang; onTreat:
   );
 }
 
-function Graph({ data }: { data: GraphData }) {
-  const { nodes, edges } = useMemo(() => {
-    const col = (k: string) => (k === "harness" ? 0 : k === "target" ? 2 : 1);
-    const rows = [0, 0, 0];
-    const nodes: Node[] = data.nodes.map((n) => {
-      const c = col(n.kind);
-      const y = rows[c]!++ * 64;
-      const color = n.broken ? "#ef4444" : n.kind === "harness" ? "#0284c7" : n.kind === "target" ? "#7c3aed" : "#64748b";
-      return {
-        id: n.id,
-        position: { x: c * 340, y },
-        data: { label: `${n.label}${n.tokens ? ` · ${n.tokens.toLocaleString("en")} tok` : ""}` },
-        style: { border: `1.5px solid ${color}`, borderRadius: 8, fontSize: 11, width: 280, background: "var(--node-bg, white)" },
-      };
-    });
-    const edges: Edge[] = data.edges.map((e, i) => ({
-      id: `e${i}`,
-      source: e.source,
-      target: e.target,
-      animated: e.kind === "symlink",
-      label: e.kind === "loads" ? undefined : e.kind,
-      style: { stroke: e.kind === "duplicate" ? "#f59e0b" : e.kind === "symlink" ? "#7c3aed" : "#94a3b8", strokeDasharray: e.kind === "duplicate" ? "6 4" : undefined },
-    }));
-    return { nodes, edges };
-  }, [data]);
-  return (
-    <div className="h-[70vh] overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 dark:border-slate-800">
-      <ReactFlow nodes={nodes} edges={edges} fitView minZoom={0.1}>
-        <Background />
-        <Controls />
-      </ReactFlow>
-    </div>
-  );
-}
-
 export function App() {
   const [lang, setLang] = useState<Lang>(() => LANGS.find((l) => navigator.language.startsWith(l)) ?? "en");
   const [tab, setTab] = useState<Tab>("dashboard");
   const [report, setReport] = useState<ClinicalReport | null>(null);
   const [history, setHistory] = useState<Visit[]>([]);
-  const [graph, setGraph] = useState<GraphData | null>(null);
+  const [graph, setGraph] = useState<ConfigGraph | null>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const t = L[lang];
@@ -170,7 +191,16 @@ export function App() {
 
   useEffect(() => void load(true), []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => void (report && load()), [lang]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => void (tab === "graph" && !graph && api<GraphData>("/api/graph").then(setGraph).catch((e) => setToast(e.message))), [tab, graph]);
+  // Live updates: the server sends `changed` after a config edit. No visit is recorded, so edits do not flood the trend.
+  useEffect(() => {
+    const events = new EventSource("/api/events");
+    events.addEventListener("changed", () => {
+      setGraph(null);
+      void load();
+    });
+    return () => events.close();
+  }, [load]);
+  useEffect(() => void (tab === "graph" && !graph && api<ConfigGraph>("/api/graph").then(setGraph).catch((e) => setToast(e.message))), [tab, graph]);
 
   const onTreat = async (rx: string, dry: boolean) => {
     if (!dry && !confirm(`${t.treat} ${rx}? Originals are backed up to .ctxmedic/backups.`)) return;
@@ -190,6 +220,7 @@ export function App() {
   const tabs: [Tab, React.ReactNode][] = [
     ["dashboard", <HeartPulse size={16} />],
     ["diagnoses", <Stethoscope size={16} />],
+    ["tokens", <ChartBar size={16} />],
     ["finops", <CircleDollarSign size={16} />],
     ["graph", <GitBranch size={16} />],
   ];
@@ -215,6 +246,12 @@ export function App() {
           </button>
         ))}
       </nav>
+
+      {report && report.unlocked.length > 0 && (
+        <div role="alert" className="mt-4 rounded-lg border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
+          ⚠ {t.unlocked} {report.unlocked.map((u) => `${u.rule} (${u.via})`).join(", ")}
+        </div>
+      )}
 
       {toast && (
         <div role="status" className="mt-4 flex items-start justify-between gap-3 whitespace-pre-wrap rounded-lg border border-sky-300 bg-sky-50 p-3 font-mono text-xs dark:border-sky-800 dark:bg-sky-950">
@@ -253,6 +290,8 @@ export function App() {
 
           {tab === "diagnoses" && (report.diagnoses.length ? report.diagnoses.map((d) => <Card key={d.rx.id} d={d} lang={lang} onTreat={onTreat} />) : <Panel>{t.none}</Panel>)}
 
+          {tab === "tokens" && <TokenBudget files={report.patient.tokenBudget} lang={lang} />}
+
           {tab === "finops" && (
             !f?.sessions ? <Panel>{t.noLogs}</Panel> : (
               <>
@@ -283,7 +322,7 @@ export function App() {
             )
           )}
 
-          {tab === "graph" && (graph ? <Graph data={graph} /> : <div className="flex justify-center py-20"><Loader2 className="animate-spin" /></div>)}
+          {tab === "graph" && (graph ? <Graph data={graph} t={t} /> : <div className="flex justify-center py-20"><Loader2 className="animate-spin" /></div>)}
         </main>
       )}
     </div>

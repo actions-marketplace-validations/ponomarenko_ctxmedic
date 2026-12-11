@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Finding, FinOpsReport, PatientVitals, RuleId } from "@ctxmedic/core";
+import { Finding, FinOpsReport, PatientVitals, PluginInfo, RuleId, UnlockedRule } from "@ctxmedic/core";
 
 // Supported interface languages. To add one: add its code here and a `Messages` catalog in i18n.ts (ADR-015).
 export const Lang = z.enum(["en"]);
@@ -76,5 +76,33 @@ export const ClinicalReport = z.object({
   diagnoses: z.array(ClinicalDiagnosis),
   finops: FinOpsReport.nullable(),
   potentialMonthlySavingsUsd: z.number(),
+  /** Plugins listed in the config and whether this run loaded them (ADR-027). */
+  plugins: z.array(PluginInfo).default([]),
+  /** Locked (security) rules the user unlocked for this run; project settings may hide their findings (ADR-035). */
+  unlocked: z.array(UnlockedRule).default([]),
 });
 export type ClinicalReport = z.infer<typeof ClinicalReport>;
+
+/** A line in a configuration file the consult prompt showed, 1-based. */
+export const LineRef = z.object({ file: z.string(), line: z.number().int().positive() });
+export type LineRef = z.infer<typeof LineRef>;
+
+/**
+ * What `consult --ai` returns besides its prose review (#69, ADR-036): checked against the files that were sent, so
+ * every reference points at a real line. Suggestions only; nothing is written.
+ */
+export const ConsultAdvice = z.object({
+  contradictions: z.array(z.object({ a: LineRef, b: LineRef, problem: z.string() })).default([]),
+  rewrites: z
+    .array(
+      LineRef.extend({
+        original: z.string(),
+        rewrite: z.string(),
+        reason: z.string().default(""),
+        /** Tokens the rewrite saves on every request that loads the file. */
+        tokensSaved: z.number().int().positive(),
+      }),
+    )
+    .default([]),
+});
+export type ConsultAdvice = z.infer<typeof ConsultAdvice>;
