@@ -1,8 +1,12 @@
-# INFO_SKILL_STRUCTURE
+---
+description: "Numbered steps, result checks and error recovery keep an agent on track. What a procedure skill needs, with examples."
+---
+
+# How to structure a SKILL.md procedure (`INFO_SKILL_STRUCTURE`)
 
 Give procedure skills numbered steps, result checks and error recovery.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Missing Care Plan |
 | Type | `suggestion` |
@@ -87,4 +91,4 @@ For one skill, in its `SKILL.md`:
 <!-- ctxmedic-disable INFO_SKILL_STRUCTURE -- a checklist, not a runbook -->
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

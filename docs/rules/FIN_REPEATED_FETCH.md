@@ -1,8 +1,12 @@
-# FIN_REPEATED_FETCH
+---
+description: "A page fetched twice in one session is paid for twice and stays in context. How to find repeated fetches and avoid them."
+---
+
+# Agent fetches the same URL twice (`FIN_REPEATED_FETCH`)
 
 Do not fetch the same URL twice in one session.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Echolalia |
 | Type | `suggestion` |
@@ -68,4 +72,4 @@ How to fix it:
 { "rules": { "FIN_REPEATED_FETCH": "off" } }
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

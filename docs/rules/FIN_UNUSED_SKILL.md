@@ -1,8 +1,12 @@
-# FIN_UNUSED_SKILL
+---
+description: "The name and description of every installed skill ride along with every request. How to find the skills nobody uses and remove them."
+---
+
+# Unused agent skills cost tokens in every session (`FIN_UNUSED_SKILL`)
 
 Remove skills that are never used.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Vestigial Organ |
 | Type | `suggestion` |
@@ -46,4 +50,4 @@ None besides the level.
 { "rules": { "FIN_UNUSED_SKILL": "off" } }
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

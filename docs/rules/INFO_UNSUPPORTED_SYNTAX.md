@@ -1,8 +1,12 @@
-# INFO_UNSUPPORTED_SYNTAX
+---
+description: "Directives such as @import, globs, alwaysApply and applyTo work in one AI coding tool and are plain text in another. How to find them."
+---
+
+# @import, globs and alwaysApply in the wrong tool (`INFO_UNSUPPORTED_SYNTAX`)
 
 Flag directives a harness does not understand.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Cross-Harness Allergy |
 | Type | `suggestion` |
@@ -42,4 +46,4 @@ For one file, anywhere in a Markdown file the finding points at:
 <!-- ctxmedic-disable INFO_UNSUPPORTED_SYNTAX -- reason -->
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

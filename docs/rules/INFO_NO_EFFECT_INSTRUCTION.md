@@ -1,8 +1,12 @@
-# INFO_NO_EFFECT_INSTRUCTION
+---
+description: "Telling an agent to write clean code changes nothing and still costs tokens. How to replace vague agent instructions with concrete, checkable ones."
+---
+
+# Vague CLAUDE.md instructions that do nothing (`INFO_NO_EFFECT_INSTRUCTION`)
 
 Replace instructions the agent cannot act on with concrete, checkable ones.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Placebo |
 | Type | `suggestion` |
@@ -73,4 +77,4 @@ For one line, on the line before it:
 <!-- ctxmedic-disable-next-line INFO_NO_EFFECT_INSTRUCTION -- kept as a reminder for humans -->
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

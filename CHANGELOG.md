@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.30.1](https://github.com/ponomarenko/ctxmedic/compare/v0.30.0...v0.30.1) (2026-12-23)
+
+
+### Documentation
+
+* add a GitHub Pages site with a home page and the rule docs ([#203](https://github.com/ponomarenko/ctxmedic/issues/203)) ([e7771c1](https://github.com/ponomarenko/ctxmedic/commit/e7771c14f93723f609e1419b04f1cc402fc93632))
+* fix the rule card path in CONTRIBUTING.md ([#201](https://github.com/ponomarenko/ctxmedic/issues/201)) ([491a8ca](https://github.com/ponomarenko/ctxmedic/commit/491a8ca32d0982ec90c0a870259cb53409f3f362))
+* verify the site in Google Search Console ([#204](https://github.com/ponomarenko/ctxmedic/issues/204)) ([b0f9bb9](https://github.com/ponomarenko/ctxmedic/commit/b0f9bb9886ff33f789ad8a274db7e7f68a1d56d4))
+
+## [0.30.0](https://github.com/ponomarenko/ctxmedic/compare/v0.29.3...v0.30.0) (2026-12-23)
+
+
+### Features
+
+* **cli:** checkup --badge prints a Health Score badge, and the README leads with cost ([#194](https://github.com/ponomarenko/ctxmedic/issues/194)) ([b1b7d61](https://github.com/ponomarenko/ctxmedic/commit/b1b7d61522925cdc2724713e6521edfa35a6c1b9))
+
+## [0.29.3](https://github.com/ponomarenko/ctxmedic/compare/v0.29.2...v0.29.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **core:** skill and duplicate rules handle non-English text, merge keeps short lines ([#192](https://github.com/ponomarenko/ctxmedic/issues/192)) ([58beed8](https://github.com/ponomarenko/ctxmedic/commit/58beed8198c7efe251516cbee0dc653c62d4b579))
+* run CI on Windows, and fix paths and symlink fixes there ([#193](https://github.com/ponomarenko/ctxmedic/issues/193)) ([296ee1a](https://github.com/ponomarenko/ctxmedic/commit/296ee1a9db5c0a50c1968dfca5bc6cd20ea74167))
+
+
+### Build System
+
+* Bump hono from 4.13.23 to 4.13.26 ([#190](https://github.com/ponomarenko/ctxmedic/issues/190)) ([a7c70b8](https://github.com/ponomarenko/ctxmedic/commit/a7c70b8e15df9c86460818fa666b3f0abec8ac6c))
+
 ## [0.29.2](https://github.com/ponomarenko/ctxmedic/compare/v0.29.1...v0.29.2) (2026-12-08)
 
 

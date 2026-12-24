@@ -1146,3 +1146,56 @@ Status: proposed (#13).
   warns for 30 days, then fails open to CE (ADR-057).
 - **Self-hosted first.** A hosted dashboard comes after the self-hosted server
   works for design partners.
+
+## ADR-061 Rules on non-English text: weigh characters, skip English wording
+Instruction files and skills are written in any language, although ctxmedic's
+own text is English (ADR-015).
+
+- **Length limits weigh characters.** A Chinese, Japanese or Korean character
+  counts as two (`textWidth`), in the 8-character line filter of ADR-010 and in
+  the 40-character minimum for skill descriptions. Before, short Chinese lines
+  were dropped and near-identical files scored 0.
+- **English wording checks skip other languages.** `ERR_INVALID_SKILL` looks for
+  "use", "when" and similar words. A description with non-ASCII letters is not
+  judged on them: a missed weak trigger costs less than a false finding on every
+  valid skill. Languages written in plain ASCII are still judged as English.
+- **The duplicate merge does not use the line filter.** The filter is for
+  comparing. The hub gets every line with a letter or digit that the larger file
+  lacks, except code fences.
+
+## ADR-062 Health Score badge: a static image link, project files only
+`checkup --badge` prints Markdown for a shields.io badge.
+
+- **Static, not live.** A live badge needs a server or a committed JSON file.
+  The score is in the image URL, so ctxmedic opens no connection (ADR-008); the
+  reader's browser loads the image. The score is as old as the last run. This
+  repository compares its badge with the real score in CI.
+- **Project files only.** The home folder and session logs differ per person, so
+  they are left out, and the visit is not recorded in the history.
+
+## ADR-063 Public site: GitHub Pages from `docs/`, home page and rules only
+People search for a problem ("unused MCP servers"), not for a rule id, so each
+rule page gets a readable title and its own search description.
+
+- **Built by GitHub from `docs/` on `main`.** Jekyll with the plugins Pages
+  already has: no package, no workflow, and the site cannot drift from the docs.
+- **Rule pages stay the single source.** The `# ` heading is the page title and
+  keeps the rule id; `description` in the front matter is the search snippet. A
+  test checks both.
+- **Internal documents are excluded** in `docs/_config.yml`. A new file in
+  `docs/` is published unless it is listed there.
+- **No analytics.** Search Console shows search traffic without a script on the page.
+
+## ADR-064 The public site is built with VitePress
+Replaces how ADR-063 builds the site and excludes files. Its decisions on rule
+pages, titles and analytics stay.
+
+- **VitePress instead of Jekyll.** The site needs a menu, search and a dark
+  theme. VitePress has all three, and the repository already uses Node, pnpm and
+  Vite. It is a root dev dependency and never ships in the npm package.
+- **Addresses do not change.** Pages keep their `.html` names, because search
+  engines already know them.
+- **An allowlist decides what is public:** `docs/index.md` and `docs/rules/`.
+  Other files in `docs/` are not built.
+- **A workflow deploys it** (`.github/workflows/pages.yml`). Pull requests that
+  touch the docs build the site too, and the build fails on a dead link.

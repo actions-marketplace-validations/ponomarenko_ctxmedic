@@ -1,8 +1,12 @@
-# FIN_COSTLY_SKILL
+---
+description: "Some skills cost several times more per use than the others. How to find them in your session logs and make them cheaper."
+---
+
+# Agent skills that cost too much per use (`FIN_COSTLY_SKILL`)
 
 Rewrite skills that cost far more per use than the others.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Hyperactive Gland |
 | Type | `suggestion` |
@@ -58,4 +62,4 @@ FIN_COSTLY_SKILL  skill "release" costs about 0.62 USD per use, 4.8x the median 
 { "rules": { "FIN_COSTLY_SKILL": "off" } }
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

@@ -1,8 +1,12 @@
-# FIN_LARGE_IMAGE
+---
+description: "A full-screen screenshot costs about 1,500 tokens and stays in context. How cropping and downscaling reduce the cost."
+---
+
+# Screenshot token cost in AI coding sessions (`FIN_LARGE_IMAGE`)
 
 Downscale or crop screenshots before sending them.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Hyperopia |
 | Type | `suggestion` |
@@ -66,4 +70,4 @@ How to fix it:
 { "rules": { "FIN_LARGE_IMAGE": "off" } }
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

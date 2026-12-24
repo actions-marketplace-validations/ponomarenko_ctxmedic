@@ -1,8 +1,12 @@
-# INFO_PATH_SCOPED_INSTRUCTION
+---
+description: "A rule about one folder in the root CLAUDE.md loads in every session. How to move it into nested files or glob-scoped rules."
+---
+
+# Folder-specific rules in the root CLAUDE.md (`INFO_PATH_SCOPED_INSTRUCTION`)
 
 Move instructions for one folder into that harness's folder-scoped rules.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Misplaced Dose |
 | Type | `suggestion` |
@@ -76,4 +80,4 @@ For one line, on the line before it:
 <!-- ctxmedic-disable-next-line INFO_PATH_SCOPED_INSTRUCTION -- every session touches packages/ui -->
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

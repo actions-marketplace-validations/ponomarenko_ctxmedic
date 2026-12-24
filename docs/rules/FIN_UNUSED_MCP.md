@@ -1,8 +1,12 @@
-# FIN_UNUSED_MCP
+---
+description: "Every configured MCP server adds its tool definitions to every request. How to find servers your agent never calls and what they cost."
+---
+
+# Unused MCP servers cost tokens on every request (`FIN_UNUSED_MCP`)
 
 Remove MCP servers that are never called.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Toxic MCP Syndrome |
 | Type | `suggestion` |
@@ -48,4 +52,4 @@ For one file, anywhere in a Markdown file the finding points at:
 <!-- ctxmedic-disable FIN_UNUSED_MCP -- reason -->
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

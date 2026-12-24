@@ -1,8 +1,12 @@
-# FIN_CACHE_MISS
+---
+description: "Cached input costs about a tenth of fresh input. How to spot a cold prompt cache in your AI coding sessions and keep it warm."
+---
+
+# Low prompt cache hit ratio (`FIN_CACHE_MISS`)
 
 Keep the prompt cache warm.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Prompt Cache Thrashing |
 | Type | `suggestion` |
@@ -50,4 +54,4 @@ For one file, anywhere in a Markdown file the finding points at:
 <!-- ctxmedic-disable FIN_CACHE_MISS -- reason -->
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

@@ -1,8 +1,12 @@
-# FIN_CONTEXT_SNOWBALL
+---
+description: "Each step of a session re-reads the whole history. When to run /compact or /clear so long AI coding sessions stop growing in cost."
+---
+
+# Long sessions without /compact or /clear (`FIN_CONTEXT_SNOWBALL`)
 
 Compact or clear long sessions.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Context Snowball |
 | Type | `suggestion` |
@@ -49,4 +53,4 @@ For one file, anywhere in a Markdown file the finding points at:
 <!-- ctxmedic-disable FIN_CONTEXT_SNOWBALL -- reason -->
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

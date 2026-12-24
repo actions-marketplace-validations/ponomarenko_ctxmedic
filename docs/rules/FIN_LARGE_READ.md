@@ -1,8 +1,12 @@
-# FIN_LARGE_READ
+---
+description: "An agent that reads a 2,000-line file to check three lines pays for all of it on every later step. How to get narrow reads."
+---
+
+# Whole-file reads that waste tokens (`FIN_LARGE_READ`)
 
 Read the lines you need, not whole large files.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Gluttony |
 | Type | `suggestion` |
@@ -70,4 +74,4 @@ How to fix it:
 { "rules": { "FIN_LARGE_READ": "off" } }
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

@@ -1,8 +1,12 @@
-# WARN_DUPLICATE_RULES
+---
+description: "Copies of one instruction file for several AI tools drift apart. How to keep a single source and link the others to it."
+---
+
+# Duplicate CLAUDE.md, AGENTS.md and .cursorrules (`WARN_DUPLICATE_RULES`)
 
 Do not keep near-identical instruction files for different harnesses.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Instruction Duplication Syndrome |
 | Type | `suggestion` |
@@ -12,7 +16,7 @@ Do not keep near-identical instruction files for different harnesses.
 
 ## Why
 
-`CLAUDE.md`, `AGENTS.md` and `.cursorrules` often start as copies. They drift apart, and each agent gets a different set of orders. Similarity is the Jaccard index of normalized lines (ADR-010).
+`CLAUDE.md`, `AGENTS.md` and `.cursorrules` often start as copies. They drift apart, and each agent gets a different set of orders. Similarity is the Jaccard index of normalized lines (ADR-010). Lines shorter than 8 characters are not compared; a Chinese, Japanese or Korean character counts as two (ADR-061). The merge keeps short lines too.
 
 ## Examples
 
@@ -48,4 +52,4 @@ For one file, anywhere in a Markdown file the finding points at:
 <!-- ctxmedic-disable WARN_DUPLICATE_RULES -- reason -->
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

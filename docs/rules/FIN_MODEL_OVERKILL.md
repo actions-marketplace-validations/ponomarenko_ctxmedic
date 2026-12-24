@@ -1,8 +1,12 @@
-# FIN_MODEL_OVERKILL
+---
+description: "Sessions of one or two steps rarely need a frontier model. How to find them in your logs and route them to a cheaper one."
+---
+
+# Expensive models on one-shot tasks (`FIN_MODEL_OVERKILL`)
 
 Route one-shot tasks to a cheaper model.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Model Overkill |
 | Type | `suggestion` |
@@ -49,4 +53,4 @@ For one file, anywhere in a Markdown file the finding points at:
 <!-- ctxmedic-disable FIN_MODEL_OVERKILL -- reason -->
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

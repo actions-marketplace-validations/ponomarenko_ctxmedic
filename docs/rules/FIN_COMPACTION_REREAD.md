@@ -1,8 +1,12 @@
-# FIN_COMPACTION_REREAD
+---
+description: "After compaction an agent reads the same files again, and you pay for them twice. How to keep what the summary loses."
+---
+
+# Files read again after compaction (`FIN_COMPACTION_REREAD`)
 
 Keep what compaction loses: files read again after it.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Retrograde Amnesia |
 | Type | `suggestion` |
@@ -72,4 +76,4 @@ How to fix it:
 { "rules": { "FIN_COMPACTION_REREAD": "off" } }
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

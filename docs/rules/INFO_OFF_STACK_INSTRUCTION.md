@@ -1,8 +1,12 @@
-# INFO_OFF_STACK_INSTRUCTION
+---
+description: "Copied instruction files name languages and frameworks the project does not have. How to find those lines in CLAUDE.md or AGENTS.md."
+---
+
+# Instructions for a stack your project does not use (`INFO_OFF_STACK_INSTRUCTION`)
 
 Drop instructions about languages and frameworks the project does not use.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Transplant Rejection |
 | Type | `suggestion` |
@@ -80,4 +84,4 @@ For one line, on the line before it:
 <!-- ctxmedic-disable-next-line INFO_OFF_STACK_INSTRUCTION -- the Python SDK lives in another repo -->
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

@@ -1,8 +1,12 @@
-# WARN_TOOLCHAIN_OVERLAP
+---
+description: "If Prettier, Biome, ESLint or EditorConfig enforces a style, repeating it in CLAUDE.md wastes tokens. What to delete."
+---
+
+# CLAUDE.md rules your linter already enforces (`WARN_TOOLCHAIN_OVERLAP`)
 
 Leave formatting and lint rules to the tools that enforce them.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Double Prescription |
 | Type | `suggestion` |
@@ -80,4 +84,4 @@ For one line, on the line before it:
 <!-- ctxmedic-disable-next-line WARN_TOOLCHAIN_OVERLAP -- generated files skip Prettier -->
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

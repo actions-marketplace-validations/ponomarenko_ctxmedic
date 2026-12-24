@@ -1,8 +1,12 @@
-# WARN_SKILL_BUDGET
+---
+description: "Large skill bodies and long or overlapping descriptions fill the context. Token budgets for SKILL.md files and how to stay in them."
+---
+
+# Skills that are too large or overlap (`WARN_SKILL_BUDGET`)
 
 Keep skill bodies small and skill descriptions short and distinct.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Skill Hypertrophy |
 | Type | `suggestion` |
@@ -87,4 +91,4 @@ For one skill, in its `SKILL.md`:
 <!-- ctxmedic-disable WARN_SKILL_BUDGET -- reference skill, loaded on purpose -->
 ```
 
-A file-level comment in either skill of a pair silences the overlap finding for that pair. See [Configuring rules](README.md) for levels, options and `ignores`.
+A file-level comment in either skill of a pair silences the overlap finding for that pair. See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.

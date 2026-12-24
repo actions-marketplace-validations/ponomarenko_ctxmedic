@@ -1,8 +1,12 @@
-# ERR_INVALID_SKILL
+---
+description: "An agent finds a skill by its frontmatter and description. How to fix a SKILL.md with a missing name, a duplicate name or no trigger."
+---
+
+# Why an agent skill never loads: invalid SKILL.md (`ERR_INVALID_SKILL`)
 
 Skills need valid frontmatter, a unique name and a description with a trigger.
 
-| | |
+| Property | Value |
 |---|---|
 | Diagnosis | Skill Amnesia |
 | Type | `problem` |
@@ -13,6 +17,8 @@ Skills need valid frontmatter, a unique name and a description with a trigger.
 ## Why
 
 Harnesses discover skills by their YAML frontmatter and decide when to load them from `description`. A skill without frontmatter, with a bad or duplicate `name`, or with a description that never says when to use it, costs tokens and never helps.
+
+The trigger wording ("Use when …") is checked in English only. A description with non-ASCII letters, such as Ukrainian or Chinese, is checked for length (40 characters; a Chinese, Japanese or Korean character counts as two) but not for wording.
 
 ## Examples
 
@@ -52,4 +58,4 @@ For one file, anywhere in a Markdown file the finding points at:
 <!-- ctxmedic-disable ERR_INVALID_SKILL -- reason -->
 ```
 
-See [Configuring rules](README.md) for levels, options and `ignores`.
+See [Configuring rules](README.md#configuring-rules) for levels, options and `ignores`.
